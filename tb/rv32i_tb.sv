@@ -214,8 +214,14 @@ module rv32i_tb;
         imem[7] = enc_i(12'd999, 5'd0, 3'b000, 5'd6, 7'b0010011);
         imem[8] = {20'h12345, 5'd7, 7'b0110111};
         imem[9] = {20'h00001, 5'd8, 7'b0010111};
+        
+imem[10] = {1'b0, 10'd4, 1'b0, 8'd0, 5'd9, 7'b1101111};
+imem[11] = enc_i(12'd888, 5'd0, 3'b000, 5'd6, 7'b0010011);
+imem[12] = enc_b(13'd8, 5'd2, 5'd1, 3'b001);
+        imem[13] = enc_i(12'd777, 5'd0, 3'b000, 5'd6, 7'b0010011);
 
-        for (idx = 10; idx < 50; idx = idx + 1) begin
+
+        for (idx = 14; idx < 54; idx = idx + 1) begin
             seed  = seed * 32'h41C6_4E6D + 32'h3039;
             r_rd  = (seed[4:0] == 5'd0) ? 5'd9 : seed[4:0];
             r_rs1 = seed[9:5];
@@ -231,7 +237,7 @@ module rv32i_tb;
         @(negedge clk);
         rst_n = 1'b1;
 
-        while (retired_count < 49) @(posedge clk);
+        while (retired_count < 51) @(posedge clk);
 
         $display("ALL RV32I PIPELINED TESTS PASSED (Retired & ISS-verified: %0d instructions)", retired_count);
         $finish;
