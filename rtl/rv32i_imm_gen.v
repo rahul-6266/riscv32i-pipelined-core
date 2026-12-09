@@ -10,6 +10,7 @@ module rv32i_imm_gen (
                      IMM_B = 3'd2,
                      IMM_U = 3'd3,
                      IMM_J = 3'd4;
+    wire _unused_imm = &{1'b0, instr[6:0]};
 
     always @(*) begin
         case (imm_type)
