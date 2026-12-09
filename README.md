@@ -53,6 +53,15 @@ iverilog -g2012 -Wall -o sim_rv32i.vvp rtl/*.v tb/rv32i_tb.sv && vvp sim_rv32i.v
 - **Verilator Lint:** 0 warnings/errors across all 6 RTL modules.
 - **Simulation:** `ALL RV32I PIPELINED TESTS PASSED` (directed hazard/branch/jump + 40 randomized instructions matched Golden ISS).
 
+## Simulation Waveforms
+
+![RV32I 5-Stage Pipeline Execution Waveform](docs/waveforms/riscv32i_pipeline_execution.png)
+
+*Captured from genuine Icarus Verilog simulation (`rv32i_tb.vcd`, `20.0–180.0 ns` window):*
+- **Pipeline Progression:** `pc` advances through `0x0 → 0x4 → 0x8 → 0xC → 0x10 → 0x14 → 0x18` as `id_pc`, `ex_pc`, and `wb_pc` follow stage-by-stage, retiring results on `wb_valid` / `wb_rd` / `wb_wdata`.
+- **Forwarding & Load-Use Stall:** `fwd_a` and `fwd_b` resolve EX→EX (`0x2`) and MEM→EX (`0x1`) RAW hazards, while `stall_if` (`85–95 ns`) holds `pc` on the load-use dependency (`LW` → `ADDI`).
+- **Branch Flush:** Taken `BEQ` at `0x18` asserts `flush_id` and `flush_ex` (`115–125 ns`), flushing the speculatively fetched `0x1C` instruction and redirecting `pc` to `0x20`.
+
 ## 11. Known Limitations
 - Base RV32I word subset: privileged CSRs, `ECALL`/`EBREAK` traps, `FENCE`, and sub-word loads/stores (`LB`/`LH`/`SB`/`SH`) are out of scope.
 
