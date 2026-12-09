@@ -18,6 +18,7 @@ module rv32i_control (
     wire [6:0] opcode = instr[6:0];
     wire [2:0] funct3 = instr[14:12];
     wire [6:0] funct7 = instr[31:25];
+    wire _unused_ctrl = &{1'b0, instr[24:15], instr[11:7], funct7[6], funct7[4:0]};
 
     localparam [3:0] ALU_ADD  = 4'd0,
                      ALU_SUB  = 4'd1,
