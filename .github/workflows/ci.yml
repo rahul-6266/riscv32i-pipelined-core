@@ -1,0 +1,24 @@
+name: RV32I Core & Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog and Verilator
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator
+      - name: Lint RTL with Verilator
+        run: verilator --lint-only -Wall -Irtl rtl/rv32i_core.v
+      - name: Simulate RV32I Pipelined Core vs Golden ISS
+        run: |
+          iverilog -g2012 -Wall -o sim_rv32i.vvp rtl/*.v tb/rv32i_tb.sv
+          vvp sim_rv32i.vvp
